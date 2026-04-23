@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>BusView | Rastreamento de Frotas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            background: #0a1a2f;
+        }
+
+        /* ===== FUNDO ANIMADO PROFISSIONAL ===== */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        /* Camada de gradiente dinâmico com movimento sutil */
+        .gradient-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, #0b2b3b, #071725);
+            animation: breatheGradient 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes breatheGradient {
+            0% {
+                opacity: 0.9;
+                background: radial-gradient(circle at 20% 30%, #0b2b3b, #07111f);
+            }
+            100% {
+                opacity: 1;
+                background: radial-gradient(circle at 80% 70%, #0f3b4f, #051e2c);
+            }
+        }
+
+        /* partículas dinâmicas (pontos luminosos flutuantes) */
+        .particle-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 15% 30%, rgba(0,198,255,0.4), rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 75% 55%, rgba(0,230,200,0.3), rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 45% 85%, rgba(100,210,255,0.5), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90% 20%, rgba(0,180,240,0.4), rgba(0,0,0,0));
+            background-repeat: no-repeat;
+            background-size: 200px 200px, 300px 300px, 150px 150px, 250px 250px;
+            animation: floatParticles 18s infinite alternate ease-in-out;
+            opacity: 0.7;
+        }
+
+        @keyframes floatParticles {
+            0% {
+                background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+                opacity: 0.5;
+            }
+            50% {
+                background-position: 8% 4%, -3% 6%, 4% -2%, -2% 5%;
+                opacity: 0.8;
+            }
+            100% {
+                background-position: -4% 8%, 6% -2%, -2% 6%, 5% -3%;
+                opacity: 0.6;
+            }
+        }
+
+        /* Ondas suaves de luz no fundo */
+        .wave-light {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: repeating-linear-gradient(
+                transparent 0px,
+                transparent 150px,
+                rgba(0, 160, 209, 0.03) 150px,
+                rgba(0, 210, 255, 0.05) 250px,
+                transparent 250px
+            );
+            transform: rotate(25deg);
+            animation: shiftWave 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shiftWave {
+            0% { transform: rotate(25deg) translateX(0%); }
+            100% { transform: rotate(25deg) translateX(12%); }
+        }
+
+        /* Ônibus decorativos profissionais (mais elegantes e com desfoque motion) */
+        .bus-deco {
+            position: absolute;
+            font-size: 52px;
+            opacity: 0.12;
+            filter: blur(0.8px);
+            pointer-events: none;
+            z-index: -1;
+            white-space: pre;
+            animation: driveBus linear infinite;
+        }
+
+        @keyframes driveBus {
+            0% {
+                transform: translateX(-15vw) translateY(0);
+            }
+            100% {
+                transform: translateX(115vw) translateY(0);
+            }
+        }
+
+        /* Ônibus com leve oscilação vertical para realismo */
+        .bus-deco.oscillate {
+            animation: driveOscillate linear infinite;
+        }
+
+        @keyframes driveOscillate {
+            0% {
+                transform: translateX(-15vw) translateY(0px);
+            }
+            25% {
+                transform: translateX(15vw) translateY(-6px);
+            }
+            75% {
+                transform: translateX(85vw) translateY(6px);
+            }
+            100% {
+                transform: translateX(115vw) translateY(0px);
+            }
+        }
+
+        /* Container principal com glassmorphism refinado */
+        .card {
+            background: rgba(12, 25, 45, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2.8rem 3rem;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 230, 255, 0.2);
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            transition: transform 0.25s ease, box-shadow 0.4s ease;
+            max-width: 520px;
+            width: 90%;
+            margin: 1.5rem;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 28px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 230, 255, 0.5);
+            border-color: rgba(0, 198, 255, 0.6);
+        }
+
+        /* Ícone / logo elegante */
+        .icon-badge {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            width: 70px;
+            height: 70px;
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            box-shadow: 0 12px 20px rgba(0, 114, 255, 0.3);
+        }
+
+        .icon-badge span {
+            font-size: 2.8rem;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(120deg, #FFFFFF, #b0f0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: rgba(210, 240, 255, 0.85);
+            font-weight: 400;
+            font-size: 1rem;
+            border-bottom: 1px dashed rgba(0, 198, 255, 0.5);
+            display: inline-block;
+            padding-bottom: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        .description {
+            font-size: 0.95rem;
+            color: #cde9ff;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            opacity: 0.9;
+        }
+
+        /* Botão principal aprimorado */
+        .btn-localize {
+            background: linear-gradient(95deg, #0077ff, #00ccff);
+            border: none;
+            padding: 1rem 2.2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 8px 18px rgba(0, 100, 200, 0.3);
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(2px);
+        }
+
+        .btn-localize span {
+            font-size: 1.4rem;
+            transition: transform 0.2s;
+        }
+
+        .btn-localize:hover {
+            background: linear-gradient(95deg, #0066e6, #00b7f0);
+            transform: scale(1.03);
+            box-shadow: 0 14px 26px rgba(0, 150, 220, 0.5);
+        }
+
+        .btn-localize:active {
+            transform: scale(0.98);
+        }
+
+        /* rodapé com info */
+        .footer-note {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: rgba(180, 215, 255, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ffc3;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px #00ffc3;
+            animation: pulseDot 1.6s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        @media (max-width: 520px) {
+            .card { padding: 2rem 1.5rem; }
+            h1 { font-size: 1.7rem; }
+            .btn-localize { padding: 0.8rem 1.6rem; font-size: 1rem; }
+            .bus-deco { font-size: 38px; opacity: 0.1; }
+        }
+
+        /* tooltip/estado carregando opcional? adicionamos um microfeedback */
+        .loading-feedback {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f212ed9;
+            backdrop-filter: blur(16px);
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            color: #bbf0ff;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 100;
+            border: 1px solid #00c6ff50;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Camadas de fundo profissional animado -->
+    <div class="animated-bg">
+        <div class="gradient-layer"></div>
+        <div class="particle-field"></div>
+        <div class="wave-light"></div>
+    </div>
+
+    <!-- Ônibus decorativos sofisticados com animação variada -->
+    <div class="bus-deco" style="top: 8%; left: 0; animation-duration: 19s; animation-timing-function: linear;">🚌✨</div>
+    <div class="bus-deco oscillate" style="top: 28%; left: 0; animation-duration: 23s;">🚍🌊</div>
+    <div class="bus-deco" style="top: 52%; left: 0; animation-duration: 17s; animation-timing-function: ease-in-out;">🚌⚡</div>
+    <div class="bus-deco oscillate" style="top: 78%; left: 0; animation-duration: 25s;">🚍💨</div>
+    <div class="bus-deco" style="top: 92%; left: 0; animation-duration: 20s; opacity: 0.08;">🚌🌙</div>
+
+    <!-- Card central -->
+    <div class="card">
+        <div class="icon-badge">
+            <span>🚍</span>
+        </div>
+        <h1>Localizar Ônibus</h1>
+        <div class="sub">Sistema CCOMobility • Rastreio Avançado</div>
+        <div class="description">
+            Acompanhe a localização da frota em tempo real.  
+            Visualize o trajeto, previsão de chegada e status do veículo.
+        </div>
+        <button class="btn-localize" id="trackBtn">
+            <span>📍</span> Localizar Veículo Agora
+        </button>
+        <div class="footer-note">
+            <div class="pulse-dot"></div> <span>Dados atualizados • Rastreamento inteligente</span>
+        </div>
+    </div>
+
+    <!-- Micro feedback para melhor experiência (exibe ao clicar) -->
+    <div id="toastMsg" class="loading-feedback">🔍 Redirecionando para o mapa interativo...</div>
+
+    <script>
+        (function() {
+            // URL de rastreio fornecida (mantida conforme original)
+            const TRACKING_URL = "https://ccomobility.com.br/Onibus/000205205604805305004805305448/MapaOnibus/LocalizaVeiculoGaragemOnibus?p=False&r=False";
+            
+            // Elementos
+            const trackButton = document.getElementById('trackBtn');
+            const toast = document.getElementById('toastMsg');
+            
+            // Controle de timeout para evitar múltiplos cliques em rápida sucessão (melhoria UX)
+            let isRedirecting = false;
+            
+            // Função para mostrar notificação temporária (estilo profissional)
+            function showToast(message, duration = 1800) {
+                if (!toast) return;
+                toast.textContent = message || "🔍 Redirecionando para o mapa interativo...";
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) translateY(0px)';
+                clearTimeout(window.toastTimeout);
+                window.toastTimeout = setTimeout(() => {
+                    if (toast) toast.style.opacity = '0';
+                }, duration);
+            }
+            
+            // Função de redirecionamento com validação e rastreio de segurança (abrir em nova aba)
+            function performRedirect() {
+                if (isRedirecting) {
+                    showToast("⏳ Redirecionamento em andamento, aguarde...", 1200);
+                    return;
+                }
+                
+                isRedirecting = true;
+                showToast("🔄 Acessando plataforma de rastreamento...", 2000);
+                
+                // Feedback tátil sutil (se suportado)
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+                
+                // Pequena animação no botão para indicar ação
+                trackButton.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    if (trackButton) trackButton.style.transform = '';
+                }, 150);
+                
+                // Abrir URL em nova aba (padrão de sistemas de rastreio)
+                // Além disso, realizamos um fallback para garantir que não seja bloqueado por popups
+                try {
+                    const newWindow = window.open(TRACKING_URL, '_blank', 'noopener,noreferrer');
+                    if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+                        // possível bloqueio de popup, oferece fallback de clique direto
+                        showToast("⚠️ Permita pop-ups para melhor experiência. Clique novamente ou verifique.", 2800);
+                        // tentativa alternativa: criar um link temporário e simular clique
+                        const tempLink = document.createElement('a');
+                        tempLink.href = TRACKING_URL;
+                        tempLink.target = '_blank';
+                        tempLink.rel = 'noopener noreferrer';
+                        document.body.appendChild(tempLink);
+                        tempLink.click();
+                        document.body.removeChild(tempLink);
+                    } else {
+                        // Sucesso: exibe mensagem rápida
+                        showToast("✅ Mapa de localização aberto com sucesso!", 1800);
+                    }
+                } catch (err) {
+                    console.warn("Erro ao abrir janela:", err);
+                    showToast("❌ Falha ao abrir o mapa, tente novamente.", 2000);
+                    // Fallback final: redirecionar na mesma aba (caso usuário queira)
+                    setTimeout(() => {
+                        if (confirm("Deseja abrir o rastreador na mesma aba? Isso substituirá a página atual.")) {
+                            window.location.href = TRACKING_URL;
+                        }
+                    }, 50);
+                } finally {
+                    // Reset do bloqueio após 1 segundo para evitar spam, mas respeitar UX
+                    setTimeout(() => {
+                        isRedirecting = false;
+                    }, 1000);
+                }
+            }
+            
+            // Atribuir evento ao botão com prevenção de múltiplos
+            if (trackButton) {
+                trackButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    performRedirect();
+                });
+                
+                // Acessibilidade via teclado (Enter/Space já tratado pelo botão)
+                trackButton.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        performRedirect();
+                    }
+                });
+            }
+            
+            // Adicionar pequeno efeito de brilho dinâmico ao fundo de forma sutil (melhoria visual)
+            // criar elemento de luz que segue o mouse? Mais clean apenas por estilo: opcional.
+            // Adiciona uma leve interação no card para sofisticação.
+            const cardElem = document.querySelector('.card');
+            if (cardElem) {
+                cardElem.addEventListener('mousemove', (e) => {
+                    const rect = cardElem.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 100;
+                    const y = ((e.clientY - rect.top) / rect.height) * 100;
+                    cardElem.style.setProperty('--x-pos', `${x}%`);
+                    cardElem.style.setProperty('--y-pos', `${y}%`);
+                });
+                // adicionar um efeito de brilho dinâmico via pseudo-elemento controlado por variáveis
+                const styleSheet = document.createElement('style');
+                styleSheet.textContent = `
+                    .card {
+                        --x-pos: 50%;
+                        --y-pos: 50%;
+                        position: relative;
+                        overflow: hidden;
+                    }
+                    .card::after {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: radial-gradient(circle at var(--x-pos) var(--y-pos), rgba(0,198,255,0.1), transparent 70%);
+                        pointer-events: none;
+                        transition: background 0.1s;
+                        border-radius: inherit;
+                    }
+                `;
+                document.head.appendChild(styleSheet);
+            }
+            
+            // Pré-conexão para domínio da CCOMobility (otimização de DNS e performance)
+            const linkPrefetch = document.createElement('link');
+            linkPrefetch.rel = 'dns-prefetch';
+            linkPrefetch.href = 'https://ccomobility.com.br';
+            document.head.appendChild(linkPrefetch);
+            
+            // Adicionar fallback para garantir que os ônibus decorativos tenham consistência em mobile
+            function adjustBusOpacity() {
+                const buses = document.querySelectorAll('.bus-deco');
+                if (window.innerWidth <= 600) {
+                    buses.forEach(bus => bus.style.opacity = '0.07');
+                } else {
+                    buses.forEach(bus => bus.style.opacity = '');
+                }
+            }
+            window.addEventListener('resize', adjustBusOpacity);
+            adjustBusOpacity();
+        })();
+    </script>
+</body>
+</html>
